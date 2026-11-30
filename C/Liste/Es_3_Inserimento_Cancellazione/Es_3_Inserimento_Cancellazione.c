@@ -22,6 +22,8 @@ Dipendenti* Aggiungi_in_Coda(char cogn[MAX], int eta, Dipendenti* testa);
 Dipendenti* Aggiungi_a_Posizione(char cogn[MAX], int eta, Dipendenti* testa, int pos);
 Dipendenti* Cancella_a_Posizione(Dipendenti* testa, int pos);
 
+void Free_List(Dipendenti** testa);
+
 int main (void) {
     srand(time(NULL));
 
@@ -33,6 +35,7 @@ int main (void) {
     testa = Aggiungi_a_Posizione("Gialli", 69, testa, 2);
     testa = Aggiungi_a_Posizione("Verdi", 43, testa, 20);
 
+    Free_List(&testa);
     Stampa_Lista(testa);
     return 0;    
 }
@@ -140,19 +143,22 @@ Dipendenti* Aggiungi_a_Posizione(char cogn[MAX], int eta, Dipendenti* testa, int
 }
 
 Dipendenti* Cancella_a_Posizione(Dipendenti* testa, int pos) {
-    Dipendenti* new;
-    if (pos<= 1) {
+    if (pos < 1) {
         testa = testa->next;
     }
     else
     {
         Dipendenti* aus = testa;
-        if (pos >= Conta_Nodi(testa)) {
-            
+        if (pos >= Conta_Nodi(testa) - 1) {
+            for (int i = 0; i < Conta_Nodi(testa) - 2; i++)
+            {
+                aus = aus->next;
+            }
+            aus->next = NULL;
         }
         else {
             int cont = 1;
-            while (aus->next != NULL && pos-1 != cont)
+            while (aus->next != NULL && pos - 1 != cont)
             {
                 aus = aus->next;
             }
@@ -161,4 +167,15 @@ Dipendenti* Cancella_a_Posizione(Dipendenti* testa, int pos) {
         }
     }
     return testa;
+}
+
+void Free_List(Dipendenti** testa) {
+    Dipendenti* aus;
+    while (*testa != NULL)
+    {
+        aus = (*testa)->next;
+        free(*testa);
+        *testa = aus;
+    }
+    testa = NULL;
 }
